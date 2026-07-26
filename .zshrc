@@ -101,10 +101,13 @@ _fzf_colors_dark="--color=bg+:#313244,bg:-1,gutter:-1,spinner:#f5e0dc,hl:#f38ba8
 _fzf_colors_light="--color=bg+:#ccd0da,bg:-1,gutter:-1,spinner:#dc8a78,hl:#d20f39 --color=fg:#4c4f69,header:#d20f39,info:#8839ef,pointer:#dc8a78 --color=marker:#7287fd,fg+:#4c4f69,prompt:#8839ef,hl+:#d20f39 --color=selected-bg:#bcc0cc"
 
 _theme_sync() {
+  # The symlink basename is the theme id (theme-active -> theme-<id>). Names no
+  # longer encode light/dark, so map id -> luminance class explicitly.
   local mode
   case "$(readlink ~/.config/ghostty/theme-active 2>/dev/null)" in
-    *light) mode=light ;;
-    *)      mode=dark ;;
+    *rose-pine)             mode=light ;;
+    *tokyo-night|*gruvbox)  mode=dark ;;
+    *)                      mode=dark ;;
   esac
   [[ "$mode" == "$_THEME_MODE" ]] && return
   _THEME_MODE="$mode"
