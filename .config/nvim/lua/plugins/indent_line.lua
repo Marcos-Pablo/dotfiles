@@ -5,7 +5,9 @@ return {
     -- See `:help ibl`
     main = 'ibl',
     config = function(_, opts)
-      vim.api.nvim_set_hl(0, 'IblIndent', { fg = '#3d3d52' })
+      -- No hardcoded color: tokyonight defines IblIndent per style (and ibl
+      -- supplies a sane fallback otherwise), so the guides follow light/dark
+      -- automatically across the <leader>ut toggle.
       require('ibl').setup(opts)
     end,
     opts = {

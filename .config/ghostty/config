@@ -1,13 +1,10 @@
-# Theme
-# theme = Catppuccin Mocha
-
 # Font
+font-family = TX-02
 # font-family = MesloLGL Nerd Font Mono
-# font-family = TX-02
 # font-family = FiraCode Nerd Font Mono
 # font-family = Maple Mono NF
-font-family = Jetbrains Mono
-font-size = 16 
+# font-family = Jetbrains Mono
+font-size = 17
 # font-feature = -calt,-liga,-dlig
 font-feature = calt,liga,dlig
 
@@ -24,42 +21,7 @@ shell-integration = zsh
 # compose key for accented characters (á ã ç é …).
 macos-option-as-alt = right
 
-# Other configs
-# background-opacity = 0.95
-
-
-# Vague for Ghostty
-# -------------------
-# Theme Author: vague2k <ilovedrawing056@gmail.com>
-# Ported by:	skewb1k <skewb1kunix@gmail.com>
-# License:  	MIT License
-# Upstream: 	https://github.com/vague2k/vague.nvim/blob/main/extras/ghostty/vague
-
-palette = 0=#252530
-palette = 1=#d8647e
-palette = 2=#7fa563
-palette = 3=#f3be7c
-palette = 4=#6e94b2
-palette = 5=#bb9dbd
-palette = 6=#aeaed1
-palette = 7=#cdcdcd
-palette = 8=#606079
-palette = 9=#e08398
-palette = 10=#99b782
-palette = 11=#f5cb96
-palette = 12=#8ba9c1
-palette = 13=#c9b1ca
-palette = 14=#bebeda
-palette = 15=#d7d7d7
-
-background = #141415
-foreground = #cdcdcd
-selection-background = #252530
-selection-foreground = #cdcdcd
-
-# background image
-background-image = /Users/marcospablo/Documents/aura-2.png
-background-image-fit = cover
-background-opacity = 1.0
-background-image-opacity = 0.25
-background-blur-radius = 10
+# Theme (dark vs light) lives in a separate file selected by the `theme-active`
+# symlink -> theme-dark | theme-light. Toggle it with nvim's <leader>ut, then
+# reload Ghostty with cmd+shift+, to pick up the new backdrop.
+config-file = theme-active

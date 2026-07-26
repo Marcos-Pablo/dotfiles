@@ -1,0 +1,5 @@
+# Light mode — a solid, image-free backdrop so dark text stays readable.
+# Rose Pine Dawn (Ghostty built-in) supplies the full light palette + bg + fg,
+# and pairs with rose-pine's `dawn` variant in nvim. No background-image on
+# purpose: images make light themes hard to read.
+theme = Rose Pine Dawn
