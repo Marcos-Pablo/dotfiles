@@ -129,6 +129,18 @@ local themes = {
       set_pmenu('#3c3836', '#504945')
     end,
   },
+  {
+    id = 'cyberdream',
+    background = 'dark',
+    herdr = 'tokyo-night', -- no cyberdream built-in; nearest coherent dark
+    load = function()
+      with_plugin('cyberdream', function()
+        require('cyberdream').setup { transparent = true }
+        vim.cmd 'colorscheme cyberdream'
+      end)
+      set_pmenu('#1e2124', '#3c4048')
+    end,
+  },
 }
 
 local themes_by_id, theme_ids = {}, {}
@@ -234,6 +246,14 @@ return {
   {
     'ellisonleao/gruvbox.nvim',
     name = 'gruvbox',
+    lazy = true,
+    priority = 1000,
+  },
+
+  -- Cyberdream theme (neon-on-black, paired with the cyberdream Ghostty backdrop).
+  {
+    'scottmckendry/cyberdream.nvim',
+    name = 'cyberdream',
     lazy = true,
     priority = 1000,
   },

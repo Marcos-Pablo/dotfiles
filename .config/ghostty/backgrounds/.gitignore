@@ -1,0 +1,3 @@
+# Generated background images — reproduce with the generate-*.sh scripts.
+# Kept local (like the photo backdrops); a missing image falls back to solid bg.
+*.png
