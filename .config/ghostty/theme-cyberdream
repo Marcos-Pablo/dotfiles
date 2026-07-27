@@ -1,8 +1,11 @@
 # Cyberdream (dark) — palette from cyberdream.nvim's shipped Ghostty preset,
-# over a generated cyberdream-palette aurora (its own cyan/purple/blue/magenta
-# glows on the near-black base). Built with ImageMagick from the theme colors,
-# so it's license-clean and committed under backgrounds/. The solid `background`
-# is the graceful fallback if the image is missing.
+# over a blurred "glassy" backdrop. Two interchangeable backdrops live in
+# backgrounds/ — swap the background-image lines below to roll back:
+#   glass  — the author's wallhaven synthwave wallpaper, blurred + dimmed
+#            (generate-cyberdream-glass.sh; reads a local, untracked wallpaper)
+#   aurora — a palette gradient generated from the theme colors
+#            (generate-cyberdream.sh; license-clean)
+# The solid `background` is the graceful fallback if the image is missing.
 
 palette = 0=#16181a
 palette = 1=#ff6e5e
@@ -27,10 +30,11 @@ cursor-color = #ffffff
 selection-background = #3c4048
 selection-foreground = #ffffff
 
-# background image (generated aurora; already subtle + pre-blurred, so high
-# opacity and no extra blur — it's meant to show, not sit faint like a photo)
-background-image = /Users/marcospablo/.config/ghostty/backgrounds/cyberdream.png
+# Backdrop — active line is "glass"; comment it and uncomment "aurora" to roll
+# back. Both are pre-blurred, so no extra Ghostty blur.
+background-image = /Users/marcospablo/.config/ghostty/backgrounds/cyberdream-glass.png
+# background-image = /Users/marcospablo/.config/ghostty/backgrounds/cyberdream.png
 background-image-fit = cover
 background-opacity = 1.0
-background-image-opacity = 0.9
+background-image-opacity = 0.55
 background-blur-radius = 0
