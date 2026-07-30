@@ -44,7 +44,15 @@ return { -- Fuzzy Finder (files, lsp, etc)
 
     -- [[ Configure Telescope ]]
     -- See `:help telescope` and `:help telescope.setup()`
+    local layout_actions = require 'telescope.actions.layout'
     require('telescope').setup {
+      defaults = {
+        -- <M-p> (right-Option+p) toggles the preview in any picker.
+        mappings = {
+          i = { ['<M-p>'] = layout_actions.toggle_preview },
+          n = { ['<M-p>'] = layout_actions.toggle_preview },
+        },
+      },
       extensions = {
         ['ui-select'] = {
           require('telescope.themes').get_dropdown(),
@@ -58,12 +66,52 @@ return { -- Fuzzy Finder (files, lsp, etc)
 
     -- See `:help telescope.builtin`
     local builtin = require 'telescope.builtin'
+
+    -- <M-h> (right-Option+h) inside the file/grep finders toggles hidden +
+    -- gitignored files, relaunching the picker and keeping whatever you typed.
+    local actions = require 'telescope.actions'
+    local action_state = require 'telescope.actions.state'
+    local function with_hidden_toggle(run) -- run(hidden, default_text, attach_mappings)
+      local function launch(hidden, text)
+        run(hidden, text, function(_, map)
+          map({ 'i', 'n' }, '<M-h>', function(bufnr)
+            local prompt = action_state.get_current_line()
+            actions.close(bufnr)
+            launch(not hidden, prompt)
+          end)
+          return true
+        end)
+      end
+      return function()
+        launch(false, nil)
+      end
+    end
+
+    local find_files = with_hidden_toggle(function(hidden, text, attach)
+      builtin.find_files {
+        hidden = hidden,
+        no_ignore = hidden,
+        default_text = text,
+        attach_mappings = attach,
+        prompt_title = hidden and 'Find Files (+hidden/ignored)' or 'Find Files',
+      }
+    end)
+
+    local live_grep = with_hidden_toggle(function(hidden, text, attach)
+      builtin.live_grep {
+        additional_args = hidden and { '--hidden', '--no-ignore' } or nil,
+        default_text = text,
+        attach_mappings = attach,
+        prompt_title = hidden and 'Live Grep (+hidden/ignored)' or 'Live Grep',
+      }
+    end)
+
     vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
     vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
-    vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
+    vim.keymap.set('n', '<leader>sf', find_files, { desc = '[S]earch [F]iles (<M-h> hidden)' })
     vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
     vim.keymap.set('n', '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-    vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
+    vim.keymap.set('n', '<leader>sg', live_grep, { desc = '[S]earch by [G]rep (<M-h> hidden)' })
     vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
     vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
     vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
