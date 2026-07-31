@@ -33,6 +33,9 @@ return { -- Autocompletion
     --  into multiple repos for maintenance purposes.
     'hrsh7th/cmp-nvim-lsp',
     'hrsh7th/cmp-path',
+
+    -- Icons + kind labels in the completion menu (the author's screenshot look).
+    'onsails/lspkind.nvim',
   },
   config = function()
     -- See `:help cmp`
@@ -42,9 +45,26 @@ return { -- Autocompletion
 
     cmp.setup {
       window = {
-        completion = cmp.config.window.bordered(),
-        -- documentation = cmp.config.window.bordered(),
-        documentation = nil,
+        -- Cap the sizes — cmp defaults the doc window very wide/tall.
+        completion = cmp.config.window.bordered { max_height = 12 },
+        documentation = vim.tbl_extend('force', cmp.config.window.bordered(), {
+          max_width = 50,
+          max_height = 12,
+        }),
+      },
+      -- Icons + kind labels (the author's nvim-cmp + lspkind look): label on the
+      -- left, "<icon> <Kind>" right-aligned. lspkind.symbolic() supplies the icon
+      -- (this lspkind's cmp_format doesn't inject icons); maxwidth trims the label.
+      formatting = {
+        fields = { 'abbr', 'kind' },
+        format = function(_, vim_item)
+          local lspkind = require 'lspkind'
+          vim_item.kind = string.format('%s %s', lspkind.symbolic(vim_item.kind), vim_item.kind)
+          if vim.fn.strchars(vim_item.abbr) > 35 then
+            vim_item.abbr = vim.fn.strcharpart(vim_item.abbr, 0, 35) .. '…'
+          end
+          return vim_item
+        end,
       },
       snippet = {
         expand = function(args)
