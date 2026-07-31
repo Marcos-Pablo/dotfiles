@@ -27,8 +27,13 @@ local function apply_transparency()
   vim.opt.termguicolors = true
   vim.cmd 'highlight Normal guibg=NONE ctermbg=NONE'
   vim.cmd 'highlight NormalNC guibg=NONE ctermbg=NONE'
-  vim.api.nvim_set_hl(0, 'NormalFloat', { bg = 'none' })
-  vim.api.nvim_set_hl(0, 'FloatBorder', { bg = 'none' })
+  -- Transparent float backgrounds, but KEEP each group's fg. nvim_set_hl
+  -- replaces the whole group, so dropping fg makes borders render bright white
+  -- instead of the theme's subtle color (e.g. cyberdream's #3c4048).
+  for _, group in ipairs { 'NormalFloat', 'FloatBorder' } do
+    local fg = vim.api.nvim_get_hl(0, { name = group, link = false }).fg
+    vim.api.nvim_set_hl(0, group, { fg = fg, bg = 'none' })
+  end
 end
 
 local function set_pmenu(bg, sel)
@@ -138,7 +143,12 @@ local themes = {
         require('cyberdream').setup { transparent = true }
         vim.cmd 'colorscheme cyberdream'
       end)
-      set_pmenu('#1e2124', '#3c4048')
+      -- No set_pmenu: keep cyberdream's native transparent completion menu
+      -- (its "transparency-first" look, and what the author gets). Selection
+      -- stays cyberdream's own BlinkCmpMenuSelection (#3c4048).
+      -- Lighten the float border from the native #3c4048 (a touch too grey) to
+      -- cyberdream's `grey` token; apply_transparency() then preserves this fg.
+      vim.api.nvim_set_hl(0, 'FloatBorder', { fg = '#7b8496' })
     end,
   },
 }
