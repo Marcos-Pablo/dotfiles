@@ -13,6 +13,6 @@ src="$HOME/Documents/wallhaven.jpg"
 out="$(cd "$(dirname "$0")" && pwd)/cyberdream-glass.png"
 [ -f "$src" ] || { echo "source $src not found; skipping (solid bg fallback)"; exit 0; }
 magick "$src" -resize 1920x1080^ -gravity center -extent 1920x1080 \
-  -blur 0x45 -modulate 52,85 \
+  -blur 0x45 -modulate 54,92 \
   "$out"
 echo "wrote $out"

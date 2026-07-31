@@ -36,5 +36,5 @@ background-image = /Users/marcospablo/.config/ghostty/backgrounds/cyberdream-gla
 # background-image = /Users/marcospablo/.config/ghostty/backgrounds/cyberdream.png
 background-image-fit = cover
 background-opacity = 1.0
-background-image-opacity = 0.55
+background-image-opacity = 0.60
 background-blur-radius = 0
