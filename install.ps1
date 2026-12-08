@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Cross-platform dotfiles installer for Windows (shared/ + windows/).
 .DESCRIPTION
@@ -22,6 +22,7 @@ $DotfilesDir = $PSScriptRoot
 $Timestamp   = Get-Date -Format 'yyyyMMdd-HHmmss'
 $BackupDir   = Join-Path $HOME ".dotfiles-backup\$Timestamp"
 $script:BackedUp = $false
+$script:LockedPaths = @()
 
 # Detect whether unprivileged SymbolicLink creation is available
 $CanSymlink = $false
@@ -123,7 +124,13 @@ function Link-Path {
     $isDir = Test-Path -LiteralPath $Source -PathType Container
 
     if (Test-Path -LiteralPath $Dest) {
-        Backup-Existing -Dest $Dest
+        try {
+            Backup-Existing -Dest $Dest
+        } catch {
+            $script:LockedPaths += $Dest
+            Write-Host "locked  $Dest (in use by another process — close/cd out of it and re-run .\install.ps1)" -ForegroundColor Yellow
+            return
+        }
     }
 
     if ($DryRun) {
@@ -182,5 +189,9 @@ if (-not $DryRun -and (Get-Command bat -ErrorAction SilentlyContinue)) {
 Write-Host ""
 if ($script:BackedUp) {
     Write-Host "Previous configs backed up to: $BackupDir"
+}
+if ($script:LockedPaths.Count -gt 0) {
+    Write-Host "Skipped locked paths (re-run .\install.ps1 after closing/leaving them):" -ForegroundColor Yellow
+    $script:LockedPaths | ForEach-Object { Write-Host "  - $_" -ForegroundColor Yellow }
 }
 Write-Host "Done."
