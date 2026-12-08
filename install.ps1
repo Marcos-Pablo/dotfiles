@@ -63,8 +63,10 @@ function Test-AlreadyLinked {
     }
 
     if ($item.LinkType -eq 'HardLink') {
-        foreach ($t in @($item.Target)) {
-            if ($t -and ([System.IO.Path]::GetFullPath($t).TrimEnd('\') -ieq $normSrc)) {
+        $srcNoDrive = $normSrc -replace '^[A-Za-z]:', ''
+        $links = & fsutil hardlink list $Dest 2>$null
+        foreach ($l in $links) {
+            if ($l -and ($l.Trim() -ieq $srcNoDrive)) {
                 return $true
             }
         }
