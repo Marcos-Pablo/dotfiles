@@ -1,10 +1,10 @@
 format = """
-[╭](bold overlay1)🛸 \
+[╭](bold fg:color_bg3)🛸 \
 $directory\
 $git_branch\
 $git_status\
-$kubernetes \
-$time \
+$kubernetes\
+$time\
 \n$character"""
 
 palette = 'gruvbox'
@@ -22,10 +22,9 @@ color_red = '#cc241d'
 color_yellow = '#d79921'
 
 [character]
-format = """
-[╰─$symbol](fg:overlay1) """
-success_symbol = '[](fg:bold text)'
-error_symbol = '[](fg:bold red)'
+format = "[╰─](bold fg:color_bg3)$symbol "
+success_symbol = '[](bold fg:color_green)'
+error_symbol = '[](bold fg:color_red)'
 
 [directory]
 # style = "fg:color_fg0 bg:color_bg0"

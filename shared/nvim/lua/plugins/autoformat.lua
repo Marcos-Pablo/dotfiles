@@ -27,7 +27,7 @@ return { -- Autoformat
         lsp_format_opt = 'fallback'
       end
       return {
-        timeout_ms = 500,
+        timeout_ms = 1500,
         lsp_format = lsp_format_opt,
       }
     end,
@@ -47,6 +47,7 @@ return { -- Autoformat
       typescript = { 'prettier' },
       javascriptreact = { 'prettier' },
       typescriptreact = { 'prettier' },
+      astro = { 'prettier' },
       json = { 'prettier' },
       jsonc = { 'prettier' },
       markdown = { 'prettier' },
@@ -57,6 +58,7 @@ return { -- Autoformat
       scss = { 'prettier' },
       sql = { 'sql_formatter' },
       rust = { 'rustfmt' },
+      zig = { 'zigfmt' },
       elixir = { 'mix_format' },
       heex = { 'mix_format' },
     },

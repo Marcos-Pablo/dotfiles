@@ -48,7 +48,6 @@ return { -- Useful plugin to show you pending keybinds.
       { '<leader>u', group = 'ui' },
       { '<leader>g', group = 'Git', mode = { 'n', 'v' } },
       { '<leader>t', group = 'Test' },
-      { '<leader>z', group = 'Copilot', mode = { 'n', 'v' } },
       { '<leader>x', group = 'Diagnostics', mode = { 'n', 'v' } },
       { '<leader>a', group = 'AI/Claude', mode = { 'n', 'v' } },
       { '<leader>b', group = 'Buffer' },

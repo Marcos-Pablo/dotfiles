@@ -110,7 +110,7 @@ return {
           --
           -- When you move your cursor, the highlights will be cleared (the second autocommand).
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
             local highlight_augroup = vim.api.nvim_create_augroup('kickstart-lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
               buffer = event.buf,
@@ -137,7 +137,7 @@ return {
           -- code, if the language server you are using supports them
           --
           -- This may be unwanted, since they displace some of your code
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
             map('<leader>uh', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
             end, 'Toggle Inlay [H]ints')
@@ -174,10 +174,17 @@ return {
       -- See `:help lspconfig-all` for a list of all pre-configured LSPs.
       local servers = {
         clangd = {},
-        gopls = {},
-        pyright = {},
         rust_analyzer = {},
-        -- ts_ls = {},
+        basedpyright = {
+          settings = {
+            basedpyright = {
+              analysis = {
+                typeCheckingMode = 'standard',
+              },
+            },
+          },
+        },
+        ruff = {},
         lua_ls = {
           settings = {
             Lua = {
@@ -192,7 +199,6 @@ return {
         html = {
           filetypes = { 'html', 'templ' },
         },
-        templ = {},
         tailwindcss = {
           filetypes = {
             'html', 'templ', 'astro', 'css', 'scss',
@@ -202,7 +208,12 @@ return {
         emmet_language_server = {
           filetypes = { 'html', 'templ', 'astro', 'css', 'scss' },
         },
-        sqls = {},
+        -- Uncomment the Go servers below once Go is installed on Windows:
+        -- gopls = {},
+        -- templ = {},
+        -- sqls = {},
+        -- pyright = {}, -- replaced by basedpyright (no Node.js required)
+        -- ts_ls = {},   -- replaced by vtsls (configured in lua/plugins/vtsls.lua)
       }
 
       -- Apply server-specific settings.
@@ -215,7 +226,7 @@ return {
       require('mason').setup()
 
       local ensure_installed = vim.tbl_keys(servers)
-      vim.list_extend(ensure_installed, { 'stylua', 'sql-formatter' })
+      vim.list_extend(ensure_installed, { 'vtsls', 'stylua', 'prettier' })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       -- mason-lspconfig installs servers; enable each one after installation.
@@ -231,6 +242,87 @@ return {
       -- nvim-lspconfig now ships lsp/stylua.lua (using --lsp) and mason-lspconfig
       -- enables it via the handler above. Disable it last so it sticks.
       vim.lsp.enable('stylua', false)
+
+      -- zls is managed by mise alongside zig so minor versions stay in sync.
+      -- ZLS 0.17's built-in Build-On-Save has a Windows regression where stale
+      -- diagnostics never clear on `:w`, so we disable it here and run `zig build`
+      -- asynchronously on BufWritePost below instead.
+      local is_win = vim.fn.has('win32') == 1
+      vim.lsp.config('zls', {
+        settings = {
+          zls = {
+            enable_build_on_save = not is_win,
+            semantic_tokens = 'partial',
+          },
+        },
+      })
+      vim.lsp.enable('zls')
+
+      if is_win then
+      local zig_diag_ns = vim.api.nvim_create_namespace('zig-build-check')
+      local zig_build_jobs = {}
+
+      local function run_zig_build_check(bufnr)
+        local root = vim.fs.root(bufnr, 'build.zig')
+        if not root or vim.fn.executable('zig') == 0 then
+          return
+        end
+        if zig_build_jobs[root] then
+          pcall(function()
+            zig_build_jobs[root]:kill(9)
+          end)
+        end
+        local norm_root = vim.fs.normalize(root):lower()
+        local job
+        job = vim.system({ 'zig', 'build' }, { cwd = root, text = true }, function(res)
+          vim.schedule(function()
+            if zig_build_jobs[root] ~= job then
+              return
+            end
+            zig_build_jobs[root] = nil
+
+            local diags_by_path = {}
+            local output = (res.stderr or '') .. '\n' .. (res.stdout or '')
+            for line in output:gmatch('[^\r\n]+') do
+              local file, lnum, col, kind, msg = line:match('^([^:%s][^:]*):(%d+):(%d+):%s+(%a+):%s+(.+)$')
+              if not file then
+                file, lnum, col, kind, msg = line:match('^([A-Za-z]:[^:]+):(%d+):(%d+):%s+(%a+):%s+(.+)$')
+              end
+              if file and (kind == 'error' or kind == 'warning') then
+                local full = file:match('^[A-Za-z]:') and file or vim.fs.joinpath(root, file)
+                local key = vim.fs.normalize(full):lower()
+                diags_by_path[key] = diags_by_path[key] or {}
+                table.insert(diags_by_path[key], {
+                  lnum = math.max(tonumber(lnum) - 1, 0),
+                  col = math.max(tonumber(col) - 1, 0),
+                  severity = kind == 'error' and vim.diagnostic.severity.ERROR or vim.diagnostic.severity.WARN,
+                  source = 'zig build',
+                  message = msg,
+                })
+              end
+            end
+
+            for _, b in ipairs(vim.api.nvim_list_bufs()) do
+              if vim.api.nvim_buf_is_loaded(b) and vim.bo[b].filetype == 'zig' then
+                local bpath = vim.fs.normalize(vim.api.nvim_buf_get_name(b)):lower()
+                if vim.startswith(bpath, norm_root) then
+                  vim.diagnostic.set(zig_diag_ns, b, diags_by_path[bpath] or {})
+                end
+              end
+            end
+          end)
+        end)
+        zig_build_jobs[root] = job
+      end
+
+      vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost' }, {
+        group = vim.api.nvim_create_augroup('zig-build-diagnostics', { clear = true }),
+        pattern = '*.zig',
+        callback = function(args)
+          run_zig_build_check(args.buf)
+        end,
+      })
+      end
     end,
   },
 }

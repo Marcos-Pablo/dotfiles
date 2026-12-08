@@ -1,0 +1,15 @@
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
+
+[tools]
+eza = "latest"
+fzf = "latest"
+lazygit = "latest"
+neovim = "latest"
+node = "lts"
+pnpm = "latest"
+python = "latest"
+starship = "latest"
+tree-sitter = "latest"
+zig = "latest"
+zls = "0.17"

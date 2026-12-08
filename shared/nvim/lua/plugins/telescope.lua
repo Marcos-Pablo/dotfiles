@@ -8,11 +8,29 @@ return { -- Fuzzy Finder (files, lsp, etc)
 
       -- `build` is used to run some command when the plugin is installed/updated.
       -- This is only run then, not every time Neovim starts up.
-      build = 'make',
+      build = vim.fn.has 'win32' == 1
+          and function(plugin)
+            local cfg = vim.system({
+              'cmake', '-S.', '-Bbuild', '-G', 'MinGW Makefiles', '-DCMAKE_BUILD_TYPE=Release',
+            }, { cwd = plugin.dir }):wait()
+            if cfg.code ~= 0 then
+              error('telescope-fzf-native cmake configure failed:\n' .. (cfg.stderr or cfg.stdout or ''))
+            end
+            local bld = vim.system({
+              'cmake', '--build', 'build', '--config', 'Release',
+            }, { cwd = plugin.dir }):wait()
+            if bld.code ~= 0 then
+              error('telescope-fzf-native cmake build failed:\n' .. (bld.stderr or bld.stdout or ''))
+            end
+          end
+        or 'make',
 
       -- `cond` is a condition used to determine whether this plugin should be
       -- installed and loaded.
       cond = function()
+        if vim.fn.has 'win32' == 1 then
+          return vim.fn.executable 'cmake' == 1 and vim.fn.executable 'gcc' == 1
+        end
         return vim.fn.executable 'make' == 1
       end,
     },
