@@ -15,8 +15,8 @@ if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
 fi
 
-# Bat
-export BAT_THEME="Catppuccin Mocha"
+# Bat ('ansi' follows terminal dark/light palette)
+export BAT_THEME="ansi"
 if command -v bat >/dev/null 2>&1; then
   alias cat="bat"
 fi
@@ -29,11 +29,11 @@ if command -v eza >/dev/null 2>&1; then
   alias lt="eza --tree --level=2 --icons=auto --group-directories-first"
 fi
 
-# FZF + FD
+# FZF + FD (ANSI palette adapts to dark/light terminal)
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
-export FZF_DEFAULT_OPTS="--multi --color=bg+:#313244,bg:-1,gutter:-1,spinner:#f5e0dc,hl:#f38ba8 --color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc --color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8 --color=selected-bg:#45475a"
+export FZF_DEFAULT_OPTS="--multi --color=16,bg:-1,gutter:-1,fg:-1,hl:red,hl+:red,info:magenta,prompt:magenta,pointer:cyan,marker:blue,spinner:cyan,header:red"
 export FZF_CTRL_T_OPTS="--preview 'bat -n --color=always --line-range :500 {}'"
 export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --color=always --icons=always {}'"
 if command -v fzf >/dev/null 2>&1; then

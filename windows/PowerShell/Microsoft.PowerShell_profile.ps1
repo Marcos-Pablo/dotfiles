@@ -85,17 +85,17 @@ if (Get-Command eza -ErrorAction SilentlyContinue) {
     function la ($path = ".") { Get-ChildItem -Path $path -Force }
 }
 
-# 'cat' -> bat (syntax-highlighted file viewer)
-$env:BAT_THEME = "Catppuccin Mocha"
+# 'cat' -> bat (syntax-highlighted file viewer; 'ansi' follows terminal dark/light palette)
+$env:BAT_THEME = "ansi"
 if (Get-Command bat -ErrorAction SilentlyContinue) {
     Remove-Item Alias:cat -Force -ErrorAction SilentlyContinue
     function cat { bat @args }
 }
 
 # -----------------------------------------------------------------------------
-# 4. FZF + FD (Catppuccin Mocha theme, bat/eza previews, Ctrl+T / Ctrl+R / Alt+C)
+# 4. FZF + FD (ANSI palette adapts to dark/light terminal, bat/eza previews)
 # -----------------------------------------------------------------------------
-$env:FZF_DEFAULT_OPTS    = "--multi --color=bg+:#313244,bg:-1,gutter:-1,spinner:#f5e0dc,hl:#f38ba8 --color=fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc --color=marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8 --color=selected-bg:#45475a"
+$env:FZF_DEFAULT_OPTS    = "--multi --color=16,bg:-1,gutter:-1,fg:-1,hl:red,hl+:red,info:magenta,prompt:magenta,pointer:cyan,marker:blue,spinner:cyan,header:red"
 $env:FZF_DEFAULT_COMMAND = "fd --hidden --strip-cwd-prefix --exclude .git"
 $env:FZF_CTRL_T_COMMAND  = $env:FZF_DEFAULT_COMMAND
 $env:FZF_CTRL_T_OPTS     = '--preview "bat -n --color=always --line-range :500 {}"'

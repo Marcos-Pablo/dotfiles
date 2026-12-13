@@ -1,5 +1,5 @@
 format = """
-[╭](bold fg:color_bg3)🛸 \
+[╭](bold fg:bright-black)🛸 \
 $directory\
 $git_branch\
 $git_status\
@@ -7,27 +7,12 @@ $kubernetes\
 $time\
 \n$character"""
 
-palette = 'gruvbox'
-
-[palettes.gruvbox]
-color_fg0 = '#ebdbb2'   # text foreground
-color_bg0 = '#3C4841'
-color_bg1 = '#3c3836'
-color_bg3 = '#665c54'
-color_blue = '#458588'
-color_aqua = '#689d6a'
-color_green = '#98971a'
-color_orange = '#d65d0e'
-color_red = '#cc241d'
-color_yellow = '#d79921'
-
 [character]
-format = "[╰─](bold fg:color_bg3)$symbol "
-success_symbol = '[](bold fg:color_green)'
-error_symbol = '[](bold fg:color_red)'
+format = "[╰─](bold fg:bright-black)$symbol "
+success_symbol = '[](bold fg:green)'
+error_symbol = '[](bold fg:red)'
 
 [directory]
-# style = "fg:color_fg0 bg:color_bg0"
 format = '$path'
 truncation_length = 3
 truncation_symbol = "…/"
@@ -39,19 +24,19 @@ truncation_symbol = "…/"
 "Pictures" = " "
 
 [git_branch]
-style = "fg:color_yellow"
+style = "fg:yellow"
 disabled = false
 symbol = ""
 format = '( | [$symbol]($style) $branch)'
 
 [git_status]
 disabled = false
-style = "fg:color_orange"
+style = "fg:red"
 format = '( [$all_status]($style))'
 
 [kubernetes]
 disabled = false
-style = "fg:color_yellow"
+style = "fg:yellow"
 format = '( | [$context]($style)( in [$namespace]($style)))'
 
 [time]

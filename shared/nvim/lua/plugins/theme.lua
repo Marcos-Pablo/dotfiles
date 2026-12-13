@@ -1,10 +1,11 @@
 -- Theme setup: a picker (<leader>ut / :Theme) that selects among named themes
 -- and persists the active theme in Neovim's state directory.
 --
---   tokyo-night -> tokyonight (moon), or vague via `dark_theme` below
---   rose-pine   -> rose-pine (dawn)
---   gruvbox     -> gruvbox
---   cyberdream  -> cyberdream
+--   tokyo-night      -> tokyonight (moon), or vague via `dark_theme` below
+--   rose-pine        -> rose-pine (dawn)
+--   gruvbox          -> gruvbox
+--   cyberdream       -> cyberdream (dark)
+--   cyberdream-light -> cyberdream (light)
 
 -- Which colorscheme the `tokyo-night` theme uses: 'tokyonight' or 'vague'.
 local dark_theme = 'tokyonight'
@@ -90,9 +91,22 @@ local themes = {
     background = 'dark',
     load = function()
       with_plugin('cyberdream', function()
-        require('cyberdream').setup { transparent = transparent }
+        require('cyberdream').setup { variant = 'default', transparent = transparent }
         vim.cmd 'colorscheme cyberdream'
       end)
+      local border = vim.api.nvim_get_hl(0, { name = 'FloatBorder', link = false })
+      vim.api.nvim_set_hl(0, 'FloatBorder', vim.tbl_extend('force', border, { fg = '#7b8496' }))
+    end,
+  },
+  {
+    id = 'cyberdream-light',
+    background = 'light',
+    load = function()
+      with_plugin('cyberdream', function()
+        require('cyberdream').setup { variant = 'light', transparent = transparent }
+        vim.cmd 'colorscheme cyberdream-light'
+      end)
+      set_pmenu('#eaeaea', '#acacac')
       local border = vim.api.nvim_get_hl(0, { name = 'FloatBorder', link = false })
       vim.api.nvim_set_hl(0, 'FloatBorder', vim.tbl_extend('force', border, { fg = '#7b8496' }))
     end,
