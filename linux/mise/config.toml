@@ -4,6 +4,7 @@ idiomatic_version_file_enable_tools = ["node"]
 [tools]
 eza = "latest"
 fzf = "latest"
+gh = "latest"
 lazygit = "latest"
 neovim = "latest"
 node = "lts"
