@@ -39,16 +39,6 @@ rex.bind('ctrl+k', navigate('up'))
 rex.bind('ctrl+l', navigate('right'))
 
 -- ============================================================================
--- Unbind Windows Rex defaults that collide with Neovim / shell
--- ============================================================================
-rex.unbind('ctrl+d') -- pane.split.right    -> use Ctrl+B v
-rex.unbind('ctrl+n') -- client.window.new   -> Command Palette (Ctrl+Shift+P)
-rex.unbind('ctrl+p') -- pane.go_to          -> Command Palette (Ctrl+Shift+P)
-rex.unbind('ctrl+g') -- favorite_picker     -> Command Palette (Ctrl+Shift+P)
-rex.unbind('ctrl+[') -- pane.focus_previous -> use Ctrl+h/j/k/l or Ctrl+B o
-rex.unbind('ctrl+]') -- pane.focus_next     -> use Ctrl+h/j/k/l or Ctrl+B o
-
--- ============================================================================
 -- Tmux-style prefix bindings (Ctrl+B)
 -- ============================================================================
 local prefix = 'ctrl+b'
